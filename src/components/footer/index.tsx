@@ -1,20 +1,12 @@
 "use client";
 import Link from "next/link";
-import { Lilita_One, Patrick_Hand } from "next/font/google";
+import { Patrick_Hand } from "next/font/google";
 import { Anton } from "next/font/google";
-import { useState } from "react";
 
 
 const anton = Anton({
   weight: "400",
   subsets: ["latin"],
-});
-
-const lilita = Lilita_One({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-lilita",
-  display: "swap",
 });
 
 const patrick = Patrick_Hand({
@@ -46,7 +38,7 @@ export default function Footer(){
                             {/* Ini logo */}
                             <div className="flex flex-col">
                                 <div>
-                                    <img src="logo/icon_makanan_putih.png" className="h-10" alt="" />
+                                    <img src="/logo/icon_makanan_putih.png" className="h-10" alt="" />
                                 </div>
                                 <div>
                                     <h3 className="text-sm">Jl. Kenanga Asri No. 17, RT 005/RW 003 <br/> Kel. Cipete Selatan, Kec. Cilandak Jakarta Selatan,<br/> DKI Jakarta <br/> 12410</h3>

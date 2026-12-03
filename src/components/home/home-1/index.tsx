@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useApi } from "@/components/api/common";
-import { imageUrl, RecordData } from "@/lib/api";
+import { ApiImage, useApi } from "@/components/api/common";
+import type { RecordData } from "@/lib/api";
 import { Lilita_One, Patrick_Hand } from "next/font/google";
 
 const lilita = Lilita_One({
@@ -19,7 +19,7 @@ const patrick = Patrick_Hand({
 });
 
 export default function FirstHomePage() {
-  const { data } = useApi<RecordData[]>("/banners");
+  const { data, error, loading } = useApi<RecordData[]>("/banners");
   const banner = data?.[0];
   const target = banner?.button_url as string | undefined;
   const validTarget =
@@ -29,14 +29,9 @@ export default function FirstHomePage() {
       {/* Lebar & tinggi mengikuti ukuran layar */}
       <div className="relative h-dvh w-full overflow-hidden max-xl:min-h-160">
         {/* Gambar background */}
-        <img
-          src={imageUrl(banner?.image?.url) || "/asset/makanan-home.png"}
-          onError={(e) => {
-            if (!e.currentTarget.src.endsWith("/asset/makanan-home.png"))
-              e.currentTarget.src = "/asset/makanan-home.png";
-          }}
-          alt={banner?.image?.alt ?? ""}
-          className="absolute inset-0 h-full w-full object-cover object-center"
+        <ApiImage
+          image={banner?.image}
+          className="absolute inset-0 h-full w-full object-cover object-center !bg-[#714521]"
         />
 
         {/* Gradient overlay */}
@@ -49,30 +44,27 @@ export default function FirstHomePage() {
         <div className="absolute bottom-20 left-6 z-10 flex flex-col gap-y-6 text-white xl:bottom-40 md:left-15 max-xl:right-6 max-md:bottom-12">
           {/* Judul */}
           <h1 className={`${lilita.className} text-4xl sm:text-6xl`}>
-            {banner?.title ?? (
-              <>
-                MAKANAN TERBAIK <br /> UNTUKMU !
-              </>
-            )}
+            {banner?.title || "MAKANAN"}
           </h1>
 
-          {/* Penjelasan */}
-          <p className="text-xl sm:text-2xl">
-            {banner ? (
-              banner.subtitle
-            ) : (
-              <>
-                Pastikan bahwa perutmu kosong <br /> sebelum memesan makanan
-                kami
-              </>
-            )}
-          </p>
+          {banner?.subtitle && (
+            <p className="text-xl sm:text-2xl">{banner.subtitle}</p>
+          )}
+          {!banner && (
+            <p role="status" className="text-xl sm:text-2xl">
+              {loading
+                ? "Memuat banner…"
+                : error
+                  ? "Banner belum bisa dimuat."
+                  : "Belum ada banner aktif."}
+            </p>
+          )}
 
           {/* Button */}
-          {(banner ? validTarget && banner.button_label : true) && (
+          {banner?.button_label && target && validTarget && (
             <div>
               <Link
-                href={banner ? target! : "/menu"}
+                href={target}
                 className="
                 inline-flex items-center justify-center
                 cursor-pointer rounded-full
@@ -91,7 +83,7 @@ export default function FirstHomePage() {
                 focus-visible:outline-[#714521]
               "
               >
-                {banner?.button_label ?? "PESAN DISINI"}
+                {banner.button_label}
               </Link>
             </div>
           )}

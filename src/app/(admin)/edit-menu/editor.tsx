@@ -4,8 +4,8 @@ import {
   ImageField,
   adminInput,
 } from "@/components/api/content-editor";
-import { ErrorMessage, Pager } from "@/components/api/common";
-import { imageUrl, rupiah } from "@/lib/api";
+import { ApiImage, ErrorMessage, Pager } from "@/components/api/common";
+import { rupiah } from "@/lib/api";
 import { anton, lilita, patrick } from "@/components/font/font";
 import { GoTrash } from "react-icons/go";
 import { FaPlus } from "react-icons/fa6";
@@ -154,10 +154,11 @@ export default function MenuPageAdmin() {
               return (
                 <div key={items.id} className="flex flex-col border">
                   <div>
-                    <img
-                      src={imageUrl(items.image?.url) || undefined}
+                    <ApiImage
+                      image={items.image}
+                      fallback={items.name}
+                      placeholder="Gambar belum tersedia."
                       className="h-60 w-full object-cover"
-                      alt={items.image?.alt || items.name}
                     />
                   </div>
                   <div className="text-lg flex flex-row justify-between items-center p-2 bg-[#FFF5E7] ">

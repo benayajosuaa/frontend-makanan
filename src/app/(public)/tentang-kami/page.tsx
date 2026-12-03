@@ -1,6 +1,5 @@
 "use client";
-import { useApi, ErrorMessage } from "@/components/api/common";
-import { imageUrl } from "@/lib/api";
+import { useApi, ErrorMessage, ApiImage } from "@/components/api/common";
 import NavigationBar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { Lilita_One, Patrick_Hand } from "next/font/google";
@@ -28,18 +27,15 @@ export default function HomePage() {
           <NavigationBar />
         </div>
 
-        {/* Imgae */}
-        <div>
-          <img
-            src={imageUrl(data?.image?.url) || "/asset/rumahmakanan3.png"}
-            onError={(e) => {
-              if (!e.currentTarget.src.endsWith("/asset/rumahmakanan3.png"))
-                e.currentTarget.src = "/asset/rumahmakanan3.png";
-            }}
+        {data?.image?.url ? (
+          <ApiImage
+            image={data.image}
             className="w-screen h-140 object-cover object-[center_10%] max-xl:w-full max-md:h-100 max-md:pt-28"
-            alt={data?.image?.alt || ""}
+            placeholder="Gambar cerita belum tersedia."
           />
-        </div>
+        ) : (
+          <div className="h-28 md:h-20" aria-hidden="true" />
+        )}
 
         {/* Paragraf */}
         <div className="p-20 max-xl:px-10 max-xl:py-14 max-sm:px-6">

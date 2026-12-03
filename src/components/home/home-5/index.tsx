@@ -1,35 +1,22 @@
+"use client";
+
 import Link from "next/link";
-import { Lilita_One, Patrick_Hand } from "next/font/google";
-import { Anton } from "next/font/google";
-
-const anton = Anton({
-  weight: "400",
-  subsets: ["latin"],
-});
-
-const lilita = Lilita_One({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-lilita",
-  display: "swap",
-});
-
-const patrick = Patrick_Hand({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-patrick",
-  display: "swap",
-});
+import { lilita } from "@/components/font/font";
+import { ApiImage, useApi } from "@/components/api/common";
+import { imageUrl, type RecordData } from "@/lib/api";
 
 export default function FifthHomePage() {
+  const { data } = useApi<RecordData[]>("/menus?page=1");
+  const featured = data?.find((menu) => imageUrl(menu.image?.url));
+
   return (
     <section className={lilita.className}>
       <div className="relative h-80 overflow-hidden sm:h-96">
         {/* Layer 1: gambar */}
-        <img
-          src="/asset/makanan-home5.png"
-          alt="Aneka makanan"
-          className="absolute inset-0 h-full w-full object-cover"
+        <ApiImage
+          image={featured?.image}
+          fallback={featured?.name}
+          className="absolute inset-0 h-full w-full object-cover !bg-[#714521]"
         />
 
         {/* Layer 2: overlay flat */}

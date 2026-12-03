@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { useApi, ErrorMessage, Pager } from "@/components/api/common";
-import { imageUrl, rupiah, RecordData } from "@/lib/api";
+import { ApiImage, useApi, ErrorMessage, Pager } from "@/components/api/common";
+import { rupiah, RecordData } from "@/lib/api";
 import { anton, lilita, patrick } from "@/components/font/font";
 import Link from "next/link";
 import NavigationBar from "@/components/navbar";
@@ -74,9 +74,10 @@ export default function MenuPage() {
                       >
                         {/* gambar */}
                         <div>
-                          <img
-                            src={imageUrl(item.image?.url) || undefined}
-                            alt={item.image?.alt || item.name}
+                          <ApiImage
+                            image={item.image}
+                            fallback={item.name}
+                            placeholder="Gambar belum tersedia."
                             className="rounded-t-4xl object-[center_20%] h-100 w-full object-cover max-xl:h-80 max-sm:h-auto max-sm:aspect-[4/3]"
                           />
                         </div>

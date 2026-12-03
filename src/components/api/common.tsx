@@ -70,24 +70,38 @@ export function ErrorMessage({ error }: { error: unknown }) {
     </div>
   );
 }
+type ApiImageProps = {
+  image?: { url?: string | null; alt?: string | null } | null;
+  fallback?: string;
+  className: string;
+  placeholder?: string;
+};
+
 function ApiImageContent({
   image,
   fallback = "",
-}: {
-  image?: RecordData | null;
-  fallback?: string;
-}) {
+  className,
+  placeholder,
+}: ApiImageProps) {
   const [failed, setFailed] = useState(false);
   const src = imageUrl(image?.url);
-  return src && !failed ? (
+  if (!src || failed) {
+    return (
+      <div
+        className={`${className} grid place-items-center bg-[#eed9bd] text-center text-[#714521]`}
+        aria-hidden={!placeholder}
+      >
+        {placeholder}
+      </div>
+    );
+  }
+  return (
     <img
       src={src}
       alt={image?.alt || fallback}
       onError={() => setFailed(true)}
-      className="w-full max-h-96 object-cover rounded-2xl"
+      className={className}
     />
-  ) : (
-    <div className="rounded-2xl bg-stone-200 p-8">Gambar belum tersedia</div>
   );
 }
 export function Pager({
@@ -120,9 +134,6 @@ export function Pager({
   );
 }
 
-export function ApiImage(props: {
-  image?: RecordData | null;
-  fallback?: string;
-}) {
+export function ApiImage(props: ApiImageProps) {
   return <ApiImageContent key={props.image?.url || "none"} {...props} />;
 }

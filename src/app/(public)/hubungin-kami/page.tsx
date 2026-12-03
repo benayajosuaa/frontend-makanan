@@ -27,7 +27,7 @@ export default function HubungiKami(){
         <div className={patrick.className}>
             <div className="flex flex-row max-xl:min-h-dvh max-md:flex-col">
                 <div className="basis-4/10 max-xl:relative max-xl:min-w-0 max-md:h-56 max-md:basis-auto">
-                    <img src="asset/rumahmakanan2.png" className="h-screen object-cover max-xl:absolute max-xl:inset-0 max-xl:h-full max-xl:w-full" alt="" />
+                    <img src="/asset/rumahmakanan2.png" className="h-screen object-cover max-xl:absolute max-xl:inset-0 max-xl:h-full max-xl:w-full" alt="" />
                 </div>
                 <div className="basis-6/10 max-xl:min-w-0 max-md:basis-auto">
                     <div className="p-15 h-screen bg-[#FFF5E7] text-[#714521] max-xl:h-auto max-xl:min-h-dvh max-xl:p-10 max-md:min-h-0 max-sm:px-6">

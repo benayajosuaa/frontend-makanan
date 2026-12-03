@@ -1,12 +1,6 @@
 "use client";
 import { Lilita_One, Patrick_Hand } from "next/font/google";
-import { Anton } from "next/font/google";
 
-
-const anton = Anton({
-  weight: "400",
-  subsets: ["latin"],
-});
 
 const lilita = Lilita_One({
   subsets: ["latin"],
@@ -32,7 +26,7 @@ export default function ThirdHomePage(){
                     <div className="flex flex-row max-md:flex-col ">
                         <div className="basis-4/10 max-xl:min-w-0 max-md:basis-auto">
                             <h1 className="h-140 w-full bg-amber-200 object-cover max-md:h-72">
-                                <img className="object-cover h-140 w-full max-md:h-72" src="asset/rumahmakanan.png" alt="" />
+                                <img className="object-cover h-140 w-full max-md:h-72" src="/asset/rumahmakanan.png" alt="" />
                             </h1>
                         </div>
                         <div className="basis-6/10 max-xl:min-w-0 max-md:basis-auto">

@@ -4,8 +4,7 @@ import {
   ImageField,
   adminInput,
 } from "@/components/api/content-editor";
-import { ErrorMessage, Pager } from "@/components/api/common";
-import { imageUrl } from "@/lib/api";
+import { ApiImage, ErrorMessage, Pager } from "@/components/api/common";
 import { anton, lilita, patrick } from "@/components/font/font";
 import { GoTrash } from "react-icons/go";
 import { FaPlus } from "react-icons/fa6";
@@ -120,13 +119,12 @@ export default function BannerPageAdmin() {
           {editor.rows.map((row) => (
             <div key={row.id} className="border flex flex-col">
               <div className="h-50 flex items-center justify-center">
-                {row.image && (
-                  <img
-                    src={imageUrl(row.image.url)}
-                    alt={row.image.alt || ""}
-                    className="h-full w-full object-cover"
-                  />
-                )}
+                <ApiImage
+                  image={row.image}
+                  fallback={row.title}
+                  placeholder="Gambar belum tersedia."
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div className="flex flex-row border-t p-2 justify-between">
                 <button
