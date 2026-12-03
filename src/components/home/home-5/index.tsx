@@ -1,7 +1,6 @@
-"use client";
+import Link from "next/link";
 import { Lilita_One, Patrick_Hand } from "next/font/google";
 import { Anton } from "next/font/google";
-
 
 const anton = Anton({
   weight: "400",
@@ -21,7 +20,6 @@ const patrick = Patrick_Hand({
   variable: "--font-patrick",
   display: "swap",
 });
-
 
 export default function FifthHomePage() {
   return (
@@ -46,8 +44,8 @@ export default function FifthHomePage() {
             LIHAT MAKANAN-MU
           </h2>
 
-          <button
-            type="button"
+          <Link
+            href="/menu"
             className="
               self-end inline-flex items-center justify-center
               cursor-pointer rounded-full
@@ -64,9 +62,9 @@ export default function FifthHomePage() {
             "
           >
             PESAN DISINI
-          </button>
+          </Link>
         </div>
       </div>
     </section>
-  )
+  );
 }

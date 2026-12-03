@@ -1,3 +1,7 @@
+"use client";
+import Link from "next/link";
+import { useApi } from "@/components/api/common";
+import { imageUrl, RecordData } from "@/lib/api";
 import { Lilita_One, Patrick_Hand } from "next/font/google";
 
 const lilita = Lilita_One({
@@ -15,14 +19,23 @@ const patrick = Patrick_Hand({
 });
 
 export default function FirstHomePage() {
+  const { data } = useApi<RecordData[]>("/banners");
+  const banner = data?.[0];
+  const target = banner?.button_url as string | undefined;
+  const validTarget =
+    target && (/^\/(?![/\\])/.test(target) || /^https:\/\//i.test(target));
   return (
     <div className={patrick.className}>
       {/* Lebar & tinggi mengikuti ukuran layar */}
       <div className="relative h-dvh w-full overflow-hidden max-xl:min-h-160">
         {/* Gambar background */}
         <img
-          src="/asset/makanan-home.png"
-          alt=""
+          src={imageUrl(banner?.image?.url) || "/asset/makanan-home.png"}
+          onError={(e) => {
+            if (!e.currentTarget.src.endsWith("/asset/makanan-home.png"))
+              e.currentTarget.src = "/asset/makanan-home.png";
+          }}
+          alt={banner?.image?.alt ?? ""}
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
 
@@ -36,19 +49,31 @@ export default function FirstHomePage() {
         <div className="absolute bottom-20 left-6 z-10 flex flex-col gap-y-6 text-white xl:bottom-40 md:left-15 max-xl:right-6 max-md:bottom-12">
           {/* Judul */}
           <h1 className={`${lilita.className} text-4xl sm:text-6xl`}>
-            MAKANAN TERBAIK <br /> UNTUKMU !
+            {banner?.title ?? (
+              <>
+                MAKANAN TERBAIK <br /> UNTUKMU !
+              </>
+            )}
           </h1>
 
           {/* Penjelasan */}
           <p className="text-xl sm:text-2xl">
-            Pastikan bahwa perutmu kosong <br /> sebelum memesan makanan kami
+            {banner ? (
+              banner.subtitle
+            ) : (
+              <>
+                Pastikan bahwa perutmu kosong <br /> sebelum memesan makanan
+                kami
+              </>
+            )}
           </p>
 
           {/* Button */}
-          <div>
-            <button
-              type="button"
-              className="
+          {(banner ? validTarget && banner.button_label : true) && (
+            <div>
+              <Link
+                href={banner ? target! : "/menu"}
+                className="
                 inline-flex items-center justify-center
                 cursor-pointer rounded-full
                 border-2 border-[#714521]
@@ -65,10 +90,11 @@ export default function FirstHomePage() {
                 focus-visible:outline-offset-8
                 focus-visible:outline-[#714521]
               "
-            >
-              PESAN DISINI
-            </button>
-          </div>
+              >
+                {banner?.button_label ?? "PESAN DISINI"}
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </div>
