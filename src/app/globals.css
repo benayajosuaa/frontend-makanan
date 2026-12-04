@@ -291,7 +291,8 @@ body {
 }
 
 .home-hero {
-  min-height: clamp(20rem, 72svh, 58rem);
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
 .admin-layout {
