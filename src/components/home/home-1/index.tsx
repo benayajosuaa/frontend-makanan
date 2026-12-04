@@ -27,7 +27,7 @@ export default function FirstHomePage() {
   return (
     <div className={patrick.className}>
       {/* Lebar & tinggi mengikuti ukuran layar */}
-      <div className="home-hero relative isolate grid w-full items-end overflow-hidden">
+      <div className="home-hero relative isolate grid w-full items-end overflow-hidden bg-[#714521]">
         {/* Gambar background */}
         <ApiImage
           image={banner?.image}
@@ -41,7 +41,7 @@ export default function FirstHomePage() {
         />
 
         {/* Konten */}
-        <div className="site-frame relative z-10 flex w-full flex-col gap-5 px-(--page-gutter) py-[clamp(2rem,7vh,7rem)] text-white">
+        <div className="site-frame relative z-10 flex w-full flex-col gap-5 pl-[calc(var(--page-gutter)+31px)] pr-[calc(var(--page-gutter)+16px)] pt-[clamp(2rem,7vh,7rem)] pb-[calc(clamp(2rem,7vh,7rem)+51px)] text-white">
           {/* Judul */}
           <h1 className={`${lilita.className} max-w-4xl wrap-anywhere text-[clamp(2rem,5vw,5rem)] leading-tight`}>
             {banner?.title || "MAKANAN"}
