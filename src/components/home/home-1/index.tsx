@@ -22,17 +22,16 @@ const patrick = Patrick_Hand({
 export default function FirstHomePage() {
   const { data, error, loading } = useApi<RecordData[]>("/banners");
   const [bannerIndex, setBannerIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
   const bannerCount = data?.length ?? 0;
   const banner = bannerCount ? data?.[bannerIndex % bannerCount] : undefined;
 
   useEffect(() => {
-    if (bannerCount < 2 || paused) return;
+    if (bannerCount < 2) return;
     const timer = window.setInterval(() => {
       setBannerIndex((index) => (index + 1) % bannerCount);
     }, 10_000);
     return () => window.clearInterval(timer);
-  }, [bannerCount, paused]);
+  }, [bannerCount]);
   const target = banner?.button_url as string | undefined;
   const validTarget =
     target && (/^\/(?![/\\])/.test(target) || /^https:\/\//i.test(target));
@@ -62,19 +61,8 @@ export default function FirstHomePage() {
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(113,69,33,0.4),rgba(113,69,33,0.05))]"
         />
 
-        {bannerCount > 1 && (
-          <button
-            type="button"
-            className="absolute right-4 bottom-4 z-20 min-h-11 rounded-full bg-[#FFF5E7] px-4 text-sm text-[#714521] focus-visible:outline-2 focus-visible:outline-offset-2"
-            onClick={() => setPaused((value) => !value)}
-            aria-label={paused ? "Lanjutkan pergantian banner" : "Jeda pergantian banner"}
-          >
-            {paused ? "Lanjutkan" : "Jeda"}
-          </button>
-        )}
-
         {/* Konten */}
-        <div key={bannerIndex} onFocusCapture={() => setPaused(true)} className="home-hero-content site-frame relative z-10 flex w-full flex-col gap-5 pl-[calc(var(--page-gutter)+31px)] pr-[calc(var(--page-gutter)+16px)] pt-[clamp(2rem,7vh,7rem)] pb-[calc(clamp(2rem,7vh,7rem)+51px)] text-white">
+        <div key={bannerIndex} className="home-hero-content site-frame relative z-10 flex w-full flex-col gap-5 pl-[calc(var(--page-gutter)+31px)] pr-[calc(var(--page-gutter)+16px)] pt-[clamp(2rem,7vh,7rem)] pb-[calc(clamp(2rem,7vh,7rem)+51px)] text-white">
           {/* Judul */}
           <h1 className={`${lilita.className} max-w-4xl wrap-anywhere text-[clamp(2rem,5vw,5rem)] leading-tight`}>
             {banner?.title || "MAKANAN"}

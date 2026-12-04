@@ -161,28 +161,25 @@ export default function MenuPageAdmin() {
                       className="aspect-[4/3] w-full object-cover"
                     />
                   </div>
-                  <div className="flex flex-1 flex-wrap items-end justify-between gap-x-3 bg-[#FFF5E7] p-3 text-lg wrap-anywhere">
-                    <div>
-                      <p>
-                        {items.name} · {rupiah(items.price)}
-                      </p>
+                  <div className="flex min-w-0 flex-1 flex-col gap-3 bg-[#FFF5E7] p-3 text-lg wrap-anywhere">
+                    <p className="min-w-0 flex-1">
+                      {items.name} · {rupiah(items.price)}
+                    </p>
+                    <div className="flex items-center justify-between gap-3">
                       <button
                         type="button"
                         disabled={editor.busy}
                         onClick={() => editor.edit(items)}
-                        className="min-h-11 hover:underline"
+                        className="min-h-11 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
                         Edit Menu
                       </button>
-                    </div>
-                    <div>
                       <button
                         type="button"
                         aria-label={`Hapus ${items.name}`}
                         disabled={editor.busy}
                         onClick={() => editor.remove(items)}
-
-                        className="opacity-50 hover:opacity-100 hover:text-[#714521] active:scale-75 transition-all duration-150 inline-grid min-h-11 min-w-11 cursor-pointer place-items-center p-1"
+                        className="shrink-0 opacity-50 hover:opacity-100 hover:text-[#714521] active:scale-75 transition-all duration-150 inline-grid min-h-11 min-w-11 cursor-pointer place-items-center p-1 focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
                         <GoTrash />
                       </button>

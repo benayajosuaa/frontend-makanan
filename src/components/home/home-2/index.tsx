@@ -60,7 +60,7 @@ export default function SecondHomePage() {
             </h1>
           </div>
           <div className={patrick.className}>
-            <h3 className="text-xl">
+            <h3 className="text-xl text-[#714521]">
               Cerita dari meja makan mereka, tentang rasa yang bikin ingin
               kembali.
             </h3>
