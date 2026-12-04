@@ -295,6 +295,27 @@ body {
   min-height: 100svh;
 }
 
+.home-hero-content {
+  animation: home-banner-enter 800ms ease-out both;
+}
+
+@keyframes home-banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-content {
+    animation: none;
+  }
+}
+
 .admin-layout {
   display: grid;
   grid-template-columns: clamp(11rem, 15vw, 16rem) minmax(0, 1fr);
