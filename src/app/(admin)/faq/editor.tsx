@@ -1,6 +1,6 @@
 "use client";
 import { useContentEditor, adminInput } from "@/components/api/content-editor";
-import { ErrorMessage, Pager } from "@/components/api/common";
+import { ErrorMessage } from "@/components/api/common";
 import { anton, lilita, patrick } from "@/components/font/font";
 import { HiPencilSquare } from "react-icons/hi2";
 import { FaPlus } from "react-icons/fa6";
@@ -90,7 +90,7 @@ export default function FaqPageAdmin() {
                     Aktif
                   </label>
                   <ErrorMessage error={editor.error} />
-                  <div className="flex justify-end gap-3">
+                  <div className="flex flex-wrap justify-end gap-3">
                     {editor.current && (
                       <button type="button" onClick={editor.reset}>
                         Batal
@@ -98,7 +98,7 @@ export default function FaqPageAdmin() {
                     )}
                     <button
                       disabled={editor.busy || editor.loading}
-                      className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center  text-[#FFF5E7] px-7 py-2 rounded-xl"
+                      className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center  text-[#FFF5E7] min-h-11 px-5 py-2 rounded-xl"
                     >
                       <span>{editor.current ? "Simpan" : "Tambahkan"}</span>
                       <span>
@@ -123,9 +123,9 @@ export default function FaqPageAdmin() {
             {editor.rows.map((items) => {
               return (
                 <div key={items.id} className="border rounded-2xl">
-                  <div className="flex flex-row">
+                  <div className="flex flex-col sm:flex-row">
                     {/* FAQ */}
-                    <div className="basis-9/10 flex flex-col p-3 ">
+                    <div className="flex min-w-0 flex-1 flex-col p-3 wrap-anywhere">
                       <div className=" w-full">
                         <h1 className="text-xl">
                           pertanyaan: {items.question}
@@ -139,12 +139,12 @@ export default function FaqPageAdmin() {
                       </div>
                     </div>
                     {/* ACTION */}
-                    <div className="basis-1/10 p-2 gap-y-3 flex flex-col justify-between items-center">
+                    <div className="flex shrink-0 flex-wrap items-start gap-2 p-3 sm:flex-col">
                       <button
                         type="button"
                         disabled={editor.busy}
                         onClick={() => editor.edit(items)}
-                        className="flex w-full flex-row items-center justify-center gap-x-2 border rounded-lg px-10 py-1 text-lg"
+                        className="flex items-center justify-center gap-x-2 border rounded-lg min-h-11 px-4 py-1 text-lg"
                       >
                         <span>Edit</span>
                         <span>
@@ -155,7 +155,7 @@ export default function FaqPageAdmin() {
                         type="button"
                         disabled={editor.busy}
                         onClick={() => editor.remove(items)}
-                        className="flex bg-[#714521] text-[#FFF5E7] w-full flex-row items-center justify-center gap-x-2 border rounded-lg px-10 py-1 text-lg"
+                        className="flex bg-[#714521] text-[#FFF5E7] items-center justify-center gap-x-2 border rounded-lg min-h-11 px-4 py-1 text-lg"
                       >
                         <span>Hapus</span>
                         <span>
@@ -170,11 +170,6 @@ export default function FaqPageAdmin() {
           </div>
         </div>
 
-        <Pager
-          page={editor.page}
-          meta={editor.meta}
-          onChange={editor.setPage}
-        />
       </div>
     </div>
   );

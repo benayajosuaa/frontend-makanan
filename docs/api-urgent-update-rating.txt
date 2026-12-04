@@ -1,0 +1,280 @@
+========================================================================
+PERUBAHAN SISTEM RATING / ULASAN
+========================================================================
+Tanggal    : 2026-12-02
+Lingkup    : backend only (tidak ada perubahan frontend di repo ini)
+File utama : src/controllers/rating.controller.ts
+             src/routes/rating.routes.ts
+             src/controllers/testimonial.controller.ts   (baru)
+             src/routes/testimonial.routes.ts             (baru)
+             src/index.ts
+========================================================================
+
+
+1. RINGKASAN PERUBAHAN
+------------------------------------------------------------------------
+Sebelumnya, pelanggan (role client) bisa membuat ulasan sendiri melalui
+POST /orders/{id}/rating, lalu admin hanya bisa memoderasi statusnya
+(published / hidden).
+
+Sekarang SELURUH CRUD ulasan dikendalikan admin melalui dashboard:
+  - create  : admin
+  - update  : admin (termasuk ubah score & comment)
+  - delete  : admin
+
+Pelanggan tidak lagi memiliki endpoint apa pun untuk membuat, mengubah,
+atau menghapus ulasan. Pelanggan hanya bisa MEMBACA ulasan yang sudah
+berstatus `published` lewat GET /ratings.
+
+
+2. ENDPOINT YANG DIHAPUS
+------------------------------------------------------------------------
+  POST /orders/{id}/rating        (dulu: akses Pemilik order)
+
+Alasan: pembuatan ulasan dipindahkan ke admin, sehingga endpoint milik
+pelanggan tidak dipakai lagi. Handler `createRating` versi lama (yang
+membaca order dari req.params dan memvalidasi kepemilikan dari session)
+sudah tidak ada.
+
+Dampak ke frontend:
+  - Jika ada form "beri ulasan" di halaman pesanan pelanggan, form itu
+    TIDAK akan berfungsi lagi (404).
+  - Halaman riwayat pesanan sebaiknya tidak lagi menampilkan tombol
+    "Beri Rating".
+
+
+3. ENDPOINT YANG BERUBAH
+------------------------------------------------------------------------
+
+3.1 PATCH /admin/ratings/{id}
+------------------------------------------------------------------------
+SEBELUM:
+  Hanya menerima `status` dan `moderation_reason`.
+  Field `score` dan `comment` DITOLAK (error properti tidak dikenal),
+  karena desain lama melarang admin mengubah isi ulasan pelanggan.
+
+SESUDAH:
+  Menerima 4 field, semuanya opsional (minimal satu harus dikirim):
+    - score              : integer 1-5
+    - comment            : string maks 2000 karakter, boleh null
+    - status             : pending | published | hidden
+    - moderation_reason  : string atau null
+
+  Aturan yang tetap berlaku:
+    - status = "hidden" wajib punya moderation_reason
+      (boleh alasan baru, atau alasan lama yang sudah tersimpan).
+    - Mengubah status ke published/pending akan menghapus
+      moderation_reason lama secara otomatis.
+    - moderated_by dan moderated_at selalu diperbarui.
+
+  Nama handler berubah: moderateRating -> updateRating
+  (nama file & route tetap sama).
+
+Body kosong (tidak kirim field apa pun) menghasilkan:
+  422 VALIDATION_ERROR  "Minimal kirim satu field untuk diubah."
+
+  Contoh request:
+    PATCH /api/v1/admin/ratings/{id}
+    {
+      "score": 4,
+      "comment": "Pelayanan cukup baik."
+    }
+
+
+4. ENDPOINT BARU (RATING)
+------------------------------------------------------------------------
+
+4.1 POST /admin/ratings           [ADMIN]
+------------------------------------------------------------------------
+Membuat ulasan atas nama pelanggan pemilik pesanan.
+
+Body:
+  {
+    "order_id": "uuid-order",     // WAJIB
+    "score": 5,                   // WAJIB, integer 1-5
+    "comment": "Makanannya enak", // opsional, maks 2000
+    "status": "published"         // opsional, default "pending"
+  }
+
+Aturan penting:
+  - `client_id` TIDAK diambil dari body. Server mengambil pemilik order
+    (orders.customer_id), sehingga ulasan tetap tercatat milik pelanggan,
+    bukan milik admin yang membuatnya.
+  - Order harus berstatus `completed`.
+      -> jika belum: 409 ORDER_NOT_COMPLETED
+  - order_id harus ada.
+      -> jika tidak: 422 VALIDATION_ERROR (field order_id)
+  - Satu order hanya boleh punya satu ulasan.
+      -> jika sudah ada: 409 RATING_ALREADY_EXISTS
+  - moderated_by / moderated_at diisi dengan admin pembuat.
+
+Respons 201:
+  {
+    "data": {
+      "id": "uuid",
+      "order_id": "uuid-order",
+      "score": 5,
+      "comment": "Makanannya enak",
+      "status": "pending",
+      "created_at": "..."
+    },
+    "message": "Ulasan berhasil dibuat"
+  }
+
+
+4.2 DELETE /admin/ratings/{id}    [ADMIN]
+------------------------------------------------------------------------
+Soft delete ulasan. Record tetap ada di database (deleted_at,
+deleted_by, deletion_reason terisi) agar jejak audit tidak hilang.
+
+Body WAJIB:
+  { "reason": "Mengandung ujaran kebencian" }
+
+  - Tanpa `reason` -> 422 VALIDATION_ERROR
+  - `reason` maksimal 1000 karakter
+  - Ulasan yang sudah dihapus -> 404 RATING_NOT_FOUND
+
+Respons: 204 No Content (tanpa body).
+
+Catatan: unique constraint pada order_id TIDAK dibebaskan oleh delete,
+jadi order tersebut tetap tidak bisa diberi ulasan kedua. Ini disengaja.
+
+
+5. ENDPOINT YANG TIDAK BERUBAH
+------------------------------------------------------------------------
+  GET /ratings              [PUBLIK]
+    Hanya status `published` dan belum dihapus.
+    Query: score (1-5), page, per_page.
+    Respons tetap tanpa data pribadi:
+      display_name, score, comment, created_at.
+    Tidak mengirim email, telepon, atau order_id.
+
+  GET /admin/ratings        [ADMIN]
+    Semua ulasan (pending/published/hidden), sudah tidak termasuk yang
+    dihapus.
+    Query: status, score, order_id, page, per_page.
+    Memuat seluruh field yang dibutuhkan editor, jadi tidak perlu
+    endpoint detail terpisah.
+
+
+6. RESOURCE BARU: TESTIMONI MANUAL
+------------------------------------------------------------------------
+Ditambahkan karena tabel `testimonials` sudah ada di database sejak awal
+namun belum punya endpoint. Bentuknya cocok untuk halaman /rating admin:
+admin mengetik nama narasumber dan skor desimal, tidak terikat pada order.
+
+Endpoint:
+  GET    /testimonials              [PUBLIK]  hanya is_active = true
+  GET    /admin/testimonials        [ADMIN]   filter is_active, q, pagination
+  POST   /admin/testimonials        [ADMIN]
+  PATCH  /admin/testimonials/{id}   [ADMIN]
+  DELETE /admin/testimonials/{id}   [ADMIN]   soft delete
+
+Field:
+  display_name : wajib, maks 150
+  origin       : opsional, maks 200
+  score        : wajib, angka 1-5, MAKSIMAL 1 DESIMAL (contoh 4.6)
+  comment      : wajib, maks 2000
+  sort_order   : opsional, integer >= 0, default 0
+  is_active    : opsional, boolean, default false
+
+Perbedaan dengan rating:
+  - rating      : terikat order, skor integer 1-5, punya status moderasi
+  - testimoni   : tidak terikat order, skor desimal, pakai is_active
+
+Respons publik testimoni selalu menyertakan penanda:
+  "source": "manual_testimonial"
+sehingga frontend bisa membedakan testimoni manual dari ulasan pesanan.
+
+Respons 201 contoh:
+  {
+    "data": {
+      "id": "uuid",
+      "display_name": "Budi",
+      "origin": "Warga Sleman",
+      "score": 4.6,
+      "comment": "Makanannya enak dan porsinya pas.",
+      "sort_order": 1,
+      "is_active": true,
+      "updated_at": "..."
+    },
+    "message": "Testimoni berhasil disimpan"
+  }
+
+CATATAN: Bila yang dimaksud hanya tabel `ratings` (tanpa testimoni),
+resource testimoni dapat dihapus tanpa mempengaruhi rating.
+
+
+7. RINGKASAN ENDPOINT RATING SETELAH PERUBAHAN
+------------------------------------------------------------------------
+  GET     /ratings                  Publik   baca ulasan published
+  GET     /admin/ratings            Admin    list + filter
+  POST    /admin/ratings            Admin    buat ulasan
+  PATCH   /admin/ratings/{id}       Admin    ubah score/comment/status
+  DELETE  /admin/ratings/{id}       Admin    soft delete + alasan
+
+Total route rating: 5 (sebelumnya 4, dengan 1 endpoint pelanggan).
+
+
+8. DAMPAK KE FRONTEND
+------------------------------------------------------------------------
+Wajib disesuaikan:
+  a. Hapus/Nonaktifkan form "Beri Ulasan" pada halaman pesanan pelanggan.
+  b. Hapus pemanggilan POST /orders/{id}/rating dari kode frontend.
+  c. Halaman admin /rating: tambahkan tombol Tambah, Edit, Hapus.
+     - Tambah  -> POST   /admin/ratings
+     - Edit    -> PATCH  /admin/ratings/{id}  (bisa ubah score & comment)
+     - Hapus   -> DELETE /admin/ratings/{id}  (wajib kirim { reason })
+  d. Bila memakai testimoni: gunakan /admin/testimonials untuk CRUD dan
+     GET /testimonials untuk slider homepage.
+
+Tidak berubah:
+  - GET /ratings untuk menampilkan ulasan di halaman publik.
+  - Format respons { data, message } / { error: { code, message, fields } }.
+
+
+9. STATUS PENGUJIAN
+------------------------------------------------------------------------
+  [x] Typecheck (tsc --noEmit) : BERHASIL, tidak ada error.
+  [ ] Uji runtime ke database  : BELUM DILAKUKAN.
+
+PostgreSQL di mesin pengembangan sedang tidak berjalan
+(ECONNREFUSED 127.0.0.1:5432), sehingga seluruh alur create/update/delete
+di atas belum pernah dieksekusi sungguhan.
+
+Yang perlu diuji begitu database hidup:
+  1. POST /admin/ratings dengan order `completed`  -> 201
+  2. POST /admin/ratings dengan order belum completed -> 409 ORDER_NOT_COMPLETED
+  3. POST /admin/ratings dua kali pada order sama -> 409 RATING_ALREADY_EXISTS
+  4. PATCH ubah score & comment                    -> 200, nilai berubah
+  5. PATCH status hidden tanpa alasan              -> 422
+  6. PATCH status published                        -> moderation_reason jadi null
+  7. DELETE tanpa body reason                      -> 422
+  8. DELETE dengan reason                          -> 204, hilang dari GET /admin/ratings
+  9. Customer (role client) akses /admin/ratings   -> 403
+ 10. POST /orders/{id}/rating                     -> 404 (sudah dihapus)
+
+
+10. FILE YANG TERSENTUH
+------------------------------------------------------------------------
+  BARU:
+    src/controllers/testimonial.controller.ts
+    src/routes/testimonial.routes.ts
+
+  DIUBAH:
+    src/controllers/rating.controller.ts
+      - createRating: baca order_id dari body, tidak lagi dari URL/session
+      - moderateRating -> updateRating (+ score & comment)
+      - deleteRating: handler baru
+    src/routes/rating.routes.ts
+      - hapus POST /orders/:id/rating
+      - tambah POST dan DELETE /admin/ratings
+    src/index.ts
+      - mount testimonialRouter
+    listapi.md
+      - bagian 9 perlu diperbarui agar sesuai (lihat catatan di bawah)
+
+  CATATAN: `listapi.md` (dokumen kontrak) SAAT INI BELUM diperbarui dan
+  masih menggambarkan desain lama (create oleh pelanggan, PATCH hanya
+  status). Perlu disesuaikan agar tidak menyesatkan.
+========================================================================

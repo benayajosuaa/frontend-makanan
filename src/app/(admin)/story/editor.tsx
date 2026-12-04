@@ -61,7 +61,7 @@ export default function StoryPageAdmin() {
 
             <div>
               <textarea
-                className="border-b h-50 w-full resize-none bg-[#FFF5E7] p-2 focus:outline-none"
+                className="border-b min-h-44 w-full resize-y sm:min-h-56 bg-[#FFF5E7] p-2 focus:outline-none"
                 name="paragraphs"
                 required
                 defaultValue={item?.paragraphs?.join("\n\n")}
@@ -74,7 +74,7 @@ export default function StoryPageAdmin() {
                 disabled={
                   editor.busy || editor.loading || Boolean(editor.readError)
                 }
-                className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center gap-x- text-[#FFF5E7] px-7 py-2 rounded-xl"
+                className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center min-h-11 text-[#FFF5E7] px-5 py-2 rounded-xl"
               >
                 <span>Edit / Tambah Kisah</span>
                 <span>

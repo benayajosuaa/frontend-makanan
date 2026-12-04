@@ -37,7 +37,7 @@ export default function FourHomePage() {
   return (
     <div>
       <div className={patrick.className}>
-        <div className="p-20 pt-30 pb-30 max-xl:px-10 max-xl:py-20 max-sm:px-6 max-sm:py-14">
+        <div className="site-frame p-20 pt-30 pb-30 max-xl:px-10 max-xl:py-20 max-sm:px-6 max-sm:py-14">
           <div className="flex flex-col gap-y-10">
             {/* Title */}
             <div className={lilita.className}>

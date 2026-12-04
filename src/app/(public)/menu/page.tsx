@@ -32,12 +32,10 @@ export default function MenuPage() {
       <div className={patrick.className}>
         <div className="bg-[#FFF5E7] text-[#714521]">
           {/* Navbar */}
-          <div className="z-20 fixed w-full">
-            <NavigationBar />
-          </div>
+          <NavigationBar />
 
           {/* Page  */}
-          <div className="pt-30 p-15 max-xl:px-10 max-xl:pb-10 max-md:pt-36 max-sm:px-6">
+          <div className="site-frame px-(--page-gutter) py-10 sm:py-14 lg:py-16">
             <div className="flex flex-col gap-y-5">
               {/* title */}
               <div className={lilita.className}>
@@ -60,17 +58,17 @@ export default function MenuPage() {
                 )}
                 <div role="status" aria-atomic="true">
                   {message && (
-                    <p className="mb-6 w-fit max-w-full rounded-xl border border-[#714521] bg-[#eed9bd] px-4 py-2 text-xl text-[#714521]">
+                    <p className="mb-6 w-fit max-w-full rounded-xl border border-[#714521] bg-[#eed9bd] px-4 py-2 text-xl text-[#714521] wrap-anywhere">
                       {message}
                     </p>
                   )}
                 </div>
-                <div className="grid grid-cols-3 gap-x-10 gap-y-10 max-xl:grid-cols-2 max-xl:gap-6 max-sm:grid-cols-1">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                   {data?.map((item) => {
                     return (
                       <div
                         key={item.id}
-                        className="bg-[#bc9576] rounded-4xl max-xl:min-w-0"
+                        className="bg-[#bc9576] rounded-4xl min-w-0 overflow-hidden"
                       >
                         {/* gambar */}
                         <div>
@@ -78,14 +76,14 @@ export default function MenuPage() {
                             image={item.image}
                             fallback={item.name}
                             placeholder="Gambar belum tersedia."
-                            className="rounded-t-4xl object-[center_20%] h-100 w-full object-cover max-xl:h-80 max-sm:h-auto max-sm:aspect-[4/3]"
+                            className="rounded-t-4xl object-[center_20%] aspect-[4/3] w-full object-cover"
                           />
                         </div>
 
                         {/* Penjelasan */}
-                        <div className="text-[#FFF5E7] p-8 pt-5 pb-8 gap-y-5 flex flex-col w-auto max-xl:p-6 max-sm:p-5">
+                        <div className="flex flex-col gap-4 p-5 text-[#FFF5E7] wrap-anywhere sm:p-6">
                           {/* Nama */}
-                          <div className="flex flex-row justify-between max-xl:flex-wrap max-xl:gap-3">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                             {/* nama */}
                             <div className={anton.className}>
                               <span className="text-2xl max-xl:text-xl max-xl:wrap-anywhere">
@@ -116,7 +114,7 @@ export default function MenuPage() {
                                                                     cursor-pointer rounded-full
                                                                     border-2 border-[#714521]
                                                                     bg-[#FFF5E7] text-[#714521]
-                                                                    px-6 py-2 xl:px-10 max-xl:max-w-full max-xl:min-h-11 max-xl:px-4
+                                                                    min-h-11 max-w-full px-4 py-2 text-center
                                                                     text-sm font-bold tracking-wide
                                                                     shadow-[3px_4px_0_0_#714521]
                                                                     transition-all duration-150
@@ -149,7 +147,7 @@ export default function MenuPage() {
               {/* Lainnya */}
               <div className="flex items-center justify-center pt-30 max-xl:pt-16">
                 <div className={lilita.className}>
-                  <h1 className="text-4xl max-xl:text-3xl max-sm:text-2xl">
+                  <h1 className="text-2xl lg:text-4xl wrap-anywhere">
                     MAU <span className="underline">REQUEST MAKANAN</span>{" "}
                     DILUAR MENU YANG ADA ? LANGSUNG SAJA UNTUK
                   </h1>
@@ -157,32 +155,12 @@ export default function MenuPage() {
               </div>
 
               {/* hubungi kami skrng */}
-              <div className="pb-30 max-xl:pb-16">
-                <Link href="/hubungin-kami" className={anton.className}>
-                  <div className="flex justify-center items-center mt-1">
-                    <button
-                      type="button"
-                      className="
-                                                inline-flex items-center justify-center
-                                                cursor-pointer rounded-full
-                                                border-2 border-[#714521]
-                                                bg-[#FFF5E7] text-[#714521]
-                                                px-6 py-2 xl:px-10 max-xl:max-w-full max-xl:min-h-11 max-xl:px-4
-                                                text-4xl font-bold tracking-wide max-xl:text-2xl max-sm:text-xl
-                                                shadow-[3px_4px_0_0_#714521]
-                                                transition-all duration-150
-                                                hover:bg-[#F5E5D0]
-                                                active:translate-x-0.75
-                                                active:translate-y-1
-                                                active:shadow-none
-                                                focus-visible:outline-2
-                                                focus-visible:outline-offset-8
-                                                focus-visible:outline-[#714521]
-                                            "
-                    >
-                      HUBUNGI KAMI SEKARANG !
-                    </button>
-                  </div>
+              <div className="flex justify-center pb-16 xl:pb-30">
+                <Link
+                  href="/hubungin-kami"
+                  className={`${anton.className} inline-flex min-h-11 max-w-full items-center rounded-full border-2 border-[#714521] bg-[#fff5e7] px-6 py-2 text-center text-xl text-[#714521] shadow-[3px_4px_0_0_#714521] transition hover:bg-[#f5e5d0] active:translate-x-0.75 active:translate-y-1 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:text-2xl xl:text-4xl`}
+                >
+                  HUBUNGI KAMI SEKARANG !
                 </Link>
               </div>
             </div>

@@ -32,8 +32,8 @@ export default function Footer(){
     return (
         <div>
             <div className={patrick.className}>
-                <div className="bg-[#714521] p-15 pb-10 text-[#FFF5E7] max-xl:p-10 max-sm:px-6">
-                    <div className="flex flex-col gap-y-10">
+                <div className="bg-[#714521] text-[#FFF5E7]">
+                    <div className="site-frame flex flex-col gap-y-10 px-(--page-gutter) py-10">
                         <div className="flex flex-row justify-between max-md:flex-col max-md:gap-8">
                             {/* Ini logo */}
                             <div className="flex flex-col">

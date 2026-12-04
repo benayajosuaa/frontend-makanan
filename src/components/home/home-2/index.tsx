@@ -42,16 +42,15 @@ export default function SecondHomePage() {
 
   const scroll = (direction: number) => {
     const slider = sliderRef.current;
-    if (!slider) return;
-
-    const firstCard = slider.firstElementChild as HTMLElement;
+    const firstCard = slider?.firstElementChild;
+    if (!slider || !(firstCard instanceof HTMLElement)) return;
     const distance = firstCard.offsetWidth + 20;
 
     slider.scrollBy({ left: direction * distance, behavior: "smooth" });
   };
 
   return (
-    <div className="p-15 pt-30 pb-30 max-xl:px-10 max-xl:py-20 max-sm:px-6 max-sm:py-14">
+    <div className="site-frame p-15 pt-30 pb-30 max-xl:px-10 max-xl:py-20 max-sm:px-6 max-sm:py-14">
       <div>
         <div className="flex flex-col gap-y-5">
           {/* Judul */}
@@ -79,7 +78,7 @@ export default function SecondHomePage() {
                 key={review.id}
                 className={`
                                 ${patrick.className}
-                                flex min-h-70 w-80 sm:w-96 max-sm:w-full shrink-0 snap-start flex-col
+                                flex min-h-70 w-full sm:w-80 xl:w-96 shrink-0 snap-start flex-col
                                 rounded-3xl border border-[#714521] p-6 text-[#714521]
                             `}
               >
@@ -87,12 +86,12 @@ export default function SecondHomePage() {
                   {review.score} / 5
                 </p>
 
-                <div className="mt-6 flex-1 text-xl leading-relaxed">
+                <div className="mt-6 flex-1 text-xl leading-relaxed wrap-anywhere">
                   “{review.comment}”
                 </div>
 
                 <div className="mt-8">
-                  <p className="text-xl">{review.display_name}</p>
+                  <p className="text-xl wrap-anywhere">{review.display_name}</p>
                 </div>
               </div>
             ))}

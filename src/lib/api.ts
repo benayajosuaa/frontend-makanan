@@ -87,6 +87,25 @@ export async function api<T = RecordData>(
     pending,
   };
 }
+export async function apiAllPages<T>(
+  path: string,
+  options: RequestInit,
+): Promise<ApiResult<T>> {
+  const first = await api<unknown[]>(path, options);
+  const rows = [...first.data];
+  const [route, query] = path.split("?");
+  const params = new URLSearchParams(query);
+  const totalPages = Number(first.meta?.total_pages ?? 1);
+  if (!Number.isSafeInteger(totalPages)) return { ...first, data: rows as T };
+  for (let page = 2; page <= totalPages; page++) {
+    options.signal?.throwIfAborted();
+    params.set("page", String(page));
+    const response = await api<unknown[]>(`${route}?${params}`, options);
+    rows.push(...response.data);
+  }
+  return { ...first, data: rows as T };
+}
+
 export function send<T = RecordData>(
   path: string,
   body: unknown,

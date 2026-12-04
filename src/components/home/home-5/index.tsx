@@ -11,7 +11,7 @@ export default function FifthHomePage() {
 
   return (
     <section className={lilita.className}>
-      <div className="relative h-80 overflow-hidden sm:h-96">
+      <div className="relative isolate grid overflow-hidden">
         {/* Layer 1: gambar */}
         <ApiImage
           image={featured?.image}
@@ -26,7 +26,7 @@ export default function FifthHomePage() {
         />
 
         {/* Layer 3: konten */}
-        <div className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-10">
+        <div className="site-frame relative z-10 flex min-h-64 flex-col justify-between gap-5 px-(--page-gutter) py-8 sm:min-h-96 sm:py-10">
           <h2 className="text-3xl tracking-wide text-white sm:text-4xl">
             LIHAT MAKANAN-MU
           </h2>
@@ -38,7 +38,7 @@ export default function FifthHomePage() {
               cursor-pointer rounded-full
               border-2 border-[#714521]
               bg-[#FFF5E7] text-[#714521]
-              px-10 py-2 sm:px-28 max-xl:max-w-full max-sm:px-8 max-sm:text-xl max-sm:min-h-11
+              min-h-11 max-w-full px-6 py-2 text-center sm:px-16 max-sm:text-xl
               text-2xl tracking-wide
               shadow-[3px_4px_0_0_#714521]
               transition-all duration-150

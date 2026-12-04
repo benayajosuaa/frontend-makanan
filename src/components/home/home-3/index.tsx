@@ -1,53 +1,27 @@
-"use client";
-import { Lilita_One, Patrick_Hand } from "next/font/google";
+import { lilita, patrick } from "@/components/font/font";
 
-
-const lilita = Lilita_One({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-lilita",
-  display: "swap",
-});
-
-const patrick = Patrick_Hand({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-patrick",
-  display: "swap",
-});
-
-
-
-export default function ThirdHomePage(){
-    return (
-        <div>
-            <div>
-                <div className="border-b border-t border-[#714521]">
-                    <div className="flex flex-row max-md:flex-col ">
-                        <div className="basis-4/10 max-xl:min-w-0 max-md:basis-auto">
-                            <h1 className="h-140 w-full bg-amber-200 object-cover max-md:h-72">
-                                <img className="object-cover h-140 w-full max-md:h-72" src="/asset/rumahmakanan.png" alt="" />
-                            </h1>
-                        </div>
-                        <div className="basis-6/10 max-xl:min-w-0 max-md:basis-auto">
-                            <div className="p-14 max-xl:p-8 max-sm:p-6">
-                                <div className="flex flex-col gap-y-10 max-xl:gap-y-6 h-full justify-between">
-                                    <div className={lilita.className}>
-                                        <h1 className="text-3xl text-[#714521]">LOKASI KAMI</h1>
-                                    </div>
-                                    <div className={patrick.className}>
-                                        <h1 className="text-6xl text-[#aa7549] max-xl:text-4xl max-sm:text-3xl max-xl:wrap-anywhere">
-                                            Jl. Kenanga Asri No. 17, RT 005/RW 003 <br/>
-                                            Kel. Cipete Selatan, Kec. Cilandak <br/>
-                                            Jakarta Selatan, DKI Jakarta 12410
-                                        </h1>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+export default function ThirdHomePage() {
+  return (
+    <section className="border-y border-[#714521]">
+      <div className="site-frame grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="relative min-h-[clamp(13rem,40vw,35rem)]">
+          <img
+            className="absolute inset-0 h-full w-full object-cover"
+            src="/asset/rumahmakanan.png"
+            alt=""
+          />
         </div>
-    )
+        <div className="flex flex-col justify-center gap-6 px-(--page-gutter) py-9 lg:py-14">
+          <h2 className={`${lilita.className} text-3xl text-[#714521]`}>
+            LOKASI KAMI
+          </h2>
+          <address className={`${patrick.className} text-[clamp(1.75rem,4vw,3.75rem)] leading-tight wrap-anywhere text-[#aa7549] not-italic`}>
+            Jl. Kenanga Asri No. 17, RT 005/RW 003 <br />
+            Kel. Cipete Selatan, Kec. Cilandak <br />
+            Jakarta Selatan, DKI Jakarta 12410
+          </address>
+        </div>
+      </div>
+    </section>
+  );
 }

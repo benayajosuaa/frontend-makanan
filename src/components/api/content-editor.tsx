@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { api, ApiError, imageUrl, RecordData, send } from "@/lib/api";
+import { api, imageUrl, RecordData, send } from "@/lib/api";
 import { useApi } from "./common";
 
 export const adminInput = "border-b w-full bg-[#FFF5E7] p-2 focus:outline-none";
@@ -28,9 +28,9 @@ export async function uploadImage(
 export function useContentEditor(resource: Resource) {
   const story = resource === "story";
   const base = `/admin/${resource}`;
-  const [page, setPage] = useState(1);
   const result = useApi<RecordData | RecordData[]>(
-    story ? base : `${base}?page=${page}`,
+    story ? base : `${base}?per_page=100`,
+    !story,
   );
   const [selected, setSelected] = useState<RecordData | null>(null);
   const [version, setVersion] = useState(0);
@@ -77,8 +77,7 @@ export function useContentEditor(resource: Resource) {
         setSelected(null);
         setVersion((v) => v + 1);
       }
-      if (page > 1 && rows.length === 1) setPage(page - 1);
-      else await result.refresh();
+      await result.refresh();
     });
   }
 
@@ -167,8 +166,6 @@ export function useContentEditor(resource: Resource) {
     readError: result.error,
     current,
     rows,
-    page,
-    setPage,
     version,
     busy,
     formRef,
@@ -186,11 +183,9 @@ export function useContentEditor(resource: Resource) {
 export function ImageField({
   current,
   allowRemove = false,
-  showAlt = true,
 }: {
   current?: RecordData | null;
   allowRemove?: boolean;
-  showAlt?: boolean;
 }) {
   const [preview, setPreview] = useState<{ file: File; url: string }>();
   const [removed, setRemoved] = useState(false);
@@ -204,7 +199,7 @@ export function ImageField({
   const url = removed ? "" : preview?.url || currentUrl;
   return (
     <>
-      <label className="relative flex h-80 cursor-pointer items-center justify-center overflow-hidden border bg-amber-50">
+      <label className="relative flex h-[clamp(11rem,35vw,20rem)] cursor-pointer items-center justify-center overflow-hidden border bg-amber-50">
         {url ? (
           <img
             src={url}
@@ -229,7 +224,7 @@ export function ImageField({
           }}
         />
       </label>
-      {showAlt && (      <label>
+      <label>
         Teks alternatif gambar
         <input
           name="image_alt"
@@ -237,7 +232,7 @@ export function ImageField({
           maxLength={200}
           defaultValue={current?.image?.alt ?? current?.image_alt ?? ""}
         />
-      </label>)}
+      </label>
       {allowRemove && (
         <label>
           <input
@@ -251,14 +246,4 @@ export function ImageField({
       )}
     </>
   );
-}
-
-export async function deleteUpload(id: string) {
-  try {
-    await api(`/admin/uploads/${encodeURIComponent(id)}`, { method: "DELETE" });
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 409)
-      throw new Error("Gambar masih digunakan oleh konten.", { cause: e });
-    throw e;
-  }
 }

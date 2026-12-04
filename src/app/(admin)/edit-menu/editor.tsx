@@ -4,7 +4,7 @@ import {
   ImageField,
   adminInput,
 } from "@/components/api/content-editor";
-import { ApiImage, ErrorMessage, Pager } from "@/components/api/common";
+import { ApiImage, ErrorMessage } from "@/components/api/common";
 import { rupiah } from "@/lib/api";
 import { anton, lilita, patrick } from "@/components/font/font";
 import { GoTrash } from "react-icons/go";
@@ -27,18 +27,18 @@ export default function MenuPageAdmin() {
         {/* Edit Section */}
         <form key={editor.version} ref={editor.formRef} onSubmit={editor.save}>
           <div className="border p-4 rounded-lg">
-            <div className="flex flex-row gap-x-10">
-              <div className="basis-3/10">
+            <div className="admin-menu-form">
+              <div className="min-w-0">
                 <ImageField current={item} />
               </div>
-              <div className="basis-7/10">
+              <div className="min-w-0">
                 <div className="flex flex-col gap-y-4">
                   <div className="text-xl font-semibold">
                     <h1>Tambah Menu !</h1>
                   </div>
 
-                  <div className="flex flex-col gap-y-10">
-                    <div className="basis-8/10 flex flex-col ">
+                  <div className="flex flex-col gap-y-6">
+                    <div className="flex min-w-0 flex-col">
                       {/* nama makanan */}
                       <div className="">
                         <h1 className="opacity-80">Masukan Nama Menu</h1>
@@ -116,7 +116,7 @@ export default function MenuPageAdmin() {
                       />
                     </label>
                     <ErrorMessage error={editor.error} />
-                    <div className="basis-2/10">
+                    <div className="flex flex-wrap items-center gap-3">
                       {item && (
                         <button
                           type="button"
@@ -128,7 +128,7 @@ export default function MenuPageAdmin() {
                       )}
                       <button
                         disabled={editor.busy || editor.loading}
-                        className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center gap-x- text-[#FFF5E7] px-7 py-2 rounded-xl"
+                        className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center gap-x- text-[#FFF5E7] min-h-11 px-5 py-2 rounded-xl"
                       >
                         <span>{item ? "Simpan" : "Tambahkan"}</span>
                         <span>
@@ -149,19 +149,19 @@ export default function MenuPageAdmin() {
         </div>
 
         <div>
-          <div className="grid grid-cols-4 gap-x-10 gap-y-10">
+          <div className="admin-card-grid">
             {editor.rows.map((items) => {
               return (
-                <div key={items.id} className="flex flex-col border">
+                <div key={items.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border">
                   <div>
                     <ApiImage
                       image={items.image}
                       fallback={items.name}
                       placeholder="Gambar belum tersedia."
-                      className="h-60 w-full object-cover"
+                      className="aspect-[4/3] w-full object-cover"
                     />
                   </div>
-                  <div className="text-lg flex flex-row justify-between items-center p-2 bg-[#FFF5E7] ">
+                  <div className="flex flex-1 flex-wrap items-end justify-between gap-x-3 bg-[#FFF5E7] p-3 text-lg wrap-anywhere">
                     <div>
                       <p>
                         {items.name} · {rupiah(items.price)}
@@ -170,7 +170,7 @@ export default function MenuPageAdmin() {
                         type="button"
                         disabled={editor.busy}
                         onClick={() => editor.edit(items)}
-                        className="hover:underline"
+                        className="min-h-11 hover:underline"
                       >
                         Edit Menu
                       </button>
@@ -182,7 +182,7 @@ export default function MenuPageAdmin() {
                         disabled={editor.busy}
                         onClick={() => editor.remove(items)}
 
-                        className="opacity-50 hover:opacity-100 hover:text-[#714521] active:scale-75 transition-all duration-150 cursor-pointer p-1"
+                        className="opacity-50 hover:opacity-100 hover:text-[#714521] active:scale-75 transition-all duration-150 inline-grid min-h-11 min-w-11 cursor-pointer place-items-center p-1"
                       >
                         <GoTrash />
                       </button>
@@ -194,11 +194,6 @@ export default function MenuPageAdmin() {
           </div>
         </div>
 
-        <Pager
-          page={editor.page}
-          meta={editor.meta}
-          onChange={editor.setPage}
-        />
       </div>
     </div>
   );

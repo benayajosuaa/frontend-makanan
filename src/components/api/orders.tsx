@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, send, RecordData, rupiah, imageUrl, ApiError } from "@/lib/api";
 import { ErrorMessage, Pager, useApi } from "./common";
+import { lilita, patrick } from "@/components/font/font";
 import { Guard, useSession } from "./session";
 import NavigationBar from "@/components/navbar";
 import { QRCodeSVG } from "qrcode.react";
@@ -100,11 +101,17 @@ function Checkout() {
   return (
     <main className="api-shell">
       <h1>Keranjang & Checkout</h1>
+      <Link
+        href="/pesanan"
+        className="inline-flex min-h-11 items-center gap-2 justify-self-center rounded-xl border border-[#714521] px-4 py-2 text-center hover:bg-[#f9ead4] focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        Lihat riwayat makananmu <span aria-hidden="true">→</span>
+      </Link>
       <ErrorMessage error={error} />
       {!ready ? (
         <p>Memuat…</p>
       ) : !items.length ? (
-        <p>
+        <p className="text-center">
           Keranjang kosong. <Link href="/menu" className="underline underline-offset-4">Pilih menu</Link>
         </p>
       ) : (
@@ -216,24 +223,64 @@ function PriceSummary({ order }: { order: RecordData }) {
     </div>
   );
 }
+const orderStatusLabels: Record<string, string> = {
+  awaiting_payment: "Menunggu pembayaran",
+  paid: "Sudah dibayar",
+  preparing: "Sedang disiapkan",
+  ready: "Siap diambil",
+  completed: "Selesai",
+  cancelled: "Dibatalkan",
+  expired: "Kedaluwarsa",
+};
+
+const paymentStatusLabels: Record<string, string> = {
+  unpaid: "Belum lunas",
+  pending: "Pembayaran tertunda",
+  paid: "Lunas",
+  failed: "Pembayaran gagal",
+  expired: "Pembayaran kedaluwarsa",
+  cancelled: "Pembayaran dibatalkan",
+  partially_refunded: "Dikembalikan sebagian",
+  refunded: "Dana dikembalikan",
+  disputed: "Pembayaran disengketakan",
+};
+
+function canCompleteOrder(order: RecordData) {
+  return (
+    order.order_status === "ready" &&
+    order.payment_status === "paid" &&
+    !order.requires_review
+  );
+}
+
 export function OrderList({ admin = false }: { admin?: boolean }) {
   const [page, setPage] = useState(1),
     [status, setStatus] = useState(""),
     [payment, setPayment] = useState(""),
     [q, setQ] = useState(""),
     [review, setReview] = useState("");
-  const r = useApi<RecordData[]>(
-    `${admin ? "/admin" : ""}/orders?${new URLSearchParams({ page: String(page), per_page: "20", ...(status ? { order_status: status } : {}), ...(payment ? { payment_status: payment } : {}), ...(q ? { q } : {}), ...(admin && review ? { requires_review: review } : {}) })}`,
-  );
+  const params = new URLSearchParams({
+    page: String(admin ? 1 : page),
+    per_page: admin ? "100" : "20",
+    ...(status ? { order_status: status } : {}),
+    ...(payment ? { payment_status: payment } : {}),
+    ...(q ? { q } : {}),
+    ...(admin && review ? { requires_review: review } : {}),
+  });
+  const r = useApi<RecordData[]>(`${admin ? "/admin" : ""}/orders?${params}`, admin);
   return (
     <Guard admin={admin}>
-      <main className="api-shell">
-        <h1>{admin ? "Kelola Pesanan" : "Pesanan Saya"}</h1>
-        <div className="flex gap-4 flex-wrap">
+      <main className={admin ? `admin-orders-panel ${patrick.className}` : "api-shell"}>
+        <h1 className={admin ? `${lilita.className} admin-orders-title` : undefined}>
+          {admin ? "Kelola Pesanan" : "Pesanan Saya"}
+        </h1>
+        <div className={admin ? "admin-orders-filters" : "customer-orders-filters"}>
           {admin && (
             <label>
               Cari
               <input
+                type="search"
+                placeholder="Nomor atau nama pemesan"
                 value={q}
                 onChange={(e) => {
                   setQ(e.target.value);
@@ -277,7 +324,7 @@ export function OrderList({ admin = false }: { admin?: boolean }) {
                 "cancelled",
                 "expired",
               ].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>{admin ? orderStatusLabels[v] : v}</option>
               ))}
             </select>
           </label>
@@ -302,11 +349,16 @@ export function OrderList({ admin = false }: { admin?: boolean }) {
                 "refunded",
                 "disputed",
               ].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>{admin ? paymentStatusLabels[v] : v}</option>
               ))}
             </select>
           </label>
         </div>
+        {admin && (
+          <h2 className={`${lilita.className} admin-orders-list-heading`}>
+            Daftar Pesanan
+          </h2>
+        )}
         <ErrorMessage error={r.error} />
         {r.loading ? (
           <p>Memuat…</p>
@@ -314,201 +366,388 @@ export function OrderList({ admin = false }: { admin?: boolean }) {
           <p>Belum ada pesanan.</p>
         ) : (
           r.data?.map((order) => (
-            <article className="api-card my-4" key={order.id}>
+            <article
+              className="my-4 min-w-0 overflow-hidden rounded-2xl border border-[#bc9576] bg-[#f9ead4] text-[#714521]"
+              key={order.id}
+            >
               <Link
                 href={`${admin ? "/admin-orders" : "/pesanan"}/${encodeURIComponent(order.id)}`}
+                className="flex w-full items-center justify-between gap-3 border-b border-[#bc9576] bg-[#eed9bd] px-4 py-3 font-semibold hover:bg-[#e6cbaa] hover:underline focus-visible:outline-2 focus-visible:-outline-offset-4 sm:px-6"
               >
-                {order.order_number}
+                <span className="min-w-0 wrap-anywhere">{order.order_number}</span>
+                <span aria-hidden="true">→</span>
               </Link>
-              <p>
-                {order.order_status} / {order.payment_status}
-              </p>
-              <p>{rupiah(order.total)}</p>
-            </article>
-          ))
-        )}
-        <Pager page={page} meta={r.meta} onChange={setPage} />
-      </main>
-    </Guard>
-  );
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+                <div className="space-y-1">
+                  <p>
+                    {admin
+                      ? `${orderStatusLabels[order.order_status] ?? order.order_status} · ${paymentStatusLabels[order.payment_status] ?? order.payment_status}`
+                      : `${order.order_status} / ${order.payment_status}`}
+                  </p>
+                  <p>{rupiah(order.total)}</p>
+                </div>
+                {admin && canCompleteOrder(order) && (
+                <Link
+                  href={`/admin-orders/${encodeURIComponent(order.id)}`}
+                  className="rounded-lg border border-[#714521] bg-[#fff5e7] px-3 py-1 hover:bg-[#eed9bd] focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  Masukkan kode
+                </Link>
+              )}
+            </div>
+          </article>
+        ))
+      )}
+      {!admin && <Pager page={page} meta={r.meta} onChange={setPage} />}
+    </main>
+  </Guard>
+);
 }
 export function OrderDetail({
-  id,
-  admin = false,
+id,
+admin = false,
 }: {
-  id: string;
-  admin?: boolean;
+id: string;
+admin?: boolean;
 }) {
-  return (
-    <Guard admin={admin}>
-      <Detail key={`${admin}:${id}`} id={id} admin={admin} />
-    </Guard>
-  );
+return (
+  <Guard admin={admin}>
+    <Detail key={`${admin}:${id}`} id={id} admin={admin} />
+  </Guard>
+);
 }
 function Detail({ id, admin }: { id: string; admin: boolean }) {
-  const base = `${admin ? "/admin" : ""}/orders/${encodeURIComponent(id)}`,
-    r = useApi(base),
-    [error, setError] = useState<unknown>(),
-    [busy, setBusy] = useState(false),
-    [payment, setPayment] = useState<RecordData | null>(null),
-    [code, setCode] = useState(""),
-    [message, setMessage] = useState(""),
-    [ratingSent, setRatingSent] = useState(false);
-  const active = useRef(false),
-    paymentKey = useRef("");
-  useEffect(() => {
-    const storageKey = `makanan-payment-key:${id}`;
+const base = `${admin ? "/admin" : ""}/orders/${encodeURIComponent(id)}`,
+  r = useApi(base),
+  [error, setError] = useState<unknown>(),
+  [busy, setBusy] = useState(false),
+  [payment, setPayment] = useState<RecordData | null>(null),
+  [code, setCode] = useState(""),
+  [message, setMessage] = useState("");
+
+const active = useRef(false),
+  paymentKey = useRef("");
+useEffect(() => {
+  const storageKey = `makanan-payment-key:${id}`;
+  try {
+    paymentKey.current =
+      sessionStorage.getItem(storageKey) || crypto.randomUUID();
+    sessionStorage.setItem(storageKey, paymentKey.current);
+  } catch {
+    paymentKey.current = crypto.randomUUID();
+  }
+}, [id]);
+const order = r.data;
+const pickupAllowed = Boolean(
+  order && canShowPickup(order as import("@/lib/order-state").OrderState),
+);
+const canPay =
+  order?.order_status === "awaiting_payment" &&
+  ["unpaid", "pending"].includes(order?.payment_status) &&
+  !order?.requires_review &&
+  !order?.cancellation_pending;
+const adminNext = order
+  ? nextAdminStatus(order as import("@/lib/order-state").OrderState)
+  : null;
+useEffect(() => {
+  setCode("");
+  setPayment(null);
+}, [id]);
+useEffect(() => {
+  if (order?.payment) setPayment(current => ({...current, ...order.payment}));
+}, [order]);
+const refresh = r.refresh;
+const shouldPoll =
+  !admin &&
+  Boolean(order?.payment || payment) &&
+  order?.order_status === "awaiting_payment" &&
+  ["pending", "unpaid"].includes(order?.payment_status);
+// Poll serially for at most four minutes; abort the in-flight sync on navigation.
+useEffect(() => {
+  if (!shouldPoll) return;
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout>;
+  let count = 0;
+  async function poll() {
+    if (controller.signal.aborted || count++ >= 24) return;
     try {
-      paymentKey.current =
-        sessionStorage.getItem(storageKey) || crypto.randomUUID();
-      sessionStorage.setItem(storageKey, paymentKey.current);
-    } catch {
-      paymentKey.current = crypto.randomUUID();
-    }
-  }, [id]);
-  const order = r.data;
-  const pickupAllowed = Boolean(
-    order && canShowPickup(order as import("@/lib/order-state").OrderState),
-  );
-  const canPay =
-    order?.order_status === "awaiting_payment" &&
-    ["unpaid", "pending"].includes(order?.payment_status) &&
-    !order?.requires_review &&
-    !order?.cancellation_pending;
-  const adminNext = order
-    ? nextAdminStatus(order as import("@/lib/order-state").OrderState)
-    : null;
-  useEffect(() => {
-    setCode("");
-    setPayment(null);
-  }, [id]);
-  useEffect(() => {
-    if (order?.payment) setPayment(current => ({...current, ...order.payment}));
-  }, [order]);
-  const refresh = r.refresh;
-  const shouldPoll =
-    !admin &&
-    Boolean(order?.payment || payment) &&
-    order?.order_status === "awaiting_payment" &&
-    ["pending", "unpaid"].includes(order?.payment_status);
-  // Poll serially for at most four minutes; abort the in-flight sync on navigation.
-  useEffect(() => {
-    if (!shouldPoll) return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    let count = 0;
-    async function poll() {
-      if (controller.signal.aborted || count++ >= 24) return;
-      try {
-        if (!document.hidden && !active.current) {
-          active.current = true;
-          try {
-            await api(base + "/payment/sync", {
-              method: "POST",
-              body: "{}",
-              signal: controller.signal,
-            });
-            if (!controller.signal.aborted) await refresh();
-          } finally {
-            active.current = false;
-          }
+      if (!document.hidden && !active.current) {
+        active.current = true;
+        try {
+          await api(base + "/payment/sync", {
+            method: "POST",
+            body: "{}",
+            signal: controller.signal,
+          });
+          if (!controller.signal.aborted) await refresh();
+        } finally {
+          active.current = false;
         }
-      } catch (e) {
-        if (!controller.signal.aborted) setError(e);
-        if (e instanceof ApiError && [401, 403, 429].includes(e.status)) return;
       }
-      if (!controller.signal.aborted) timer = setTimeout(poll, 10000);
-    }
-    timer = setTimeout(poll, 10000);
-    return () => {
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [base, shouldPoll, refresh]);
-  async function action(suffix: string, body: unknown = {}, method = "POST") {
-    if (active.current) return;
-    active.current = true;
-    setBusy(true);
-    setError(undefined);
-    setMessage("");
-    try {
-      const result = await send(
-        base + suffix,
-        body,
-        method,
-        suffix === "/payment"
-          ? { "Idempotency-Key": paymentKey.current }
-          : undefined,
-      );
-      if (suffix === "/payment") {
-        setPayment(result.data);
-        if (result.pending || result.status === 202)
-          setMessage(
-            "Pembayaran sedang disiapkan. Tunggu lalu sinkronkan status.",
-          );
-      }
-      if (suffix === "/rating") {
-        setRatingSent(true);
-        setMessage("Ulasan telah dikirim untuk moderasi.");
-      }
-      r.refresh();
     } catch (e) {
-      setError(e);
-    } finally {
-      active.current = false;
-      setBusy(false);
+      if (!controller.signal.aborted) setError(e);
+      if (e instanceof ApiError && [401, 403, 429].includes(e.status)) return;
     }
+    if (!controller.signal.aborted) timer = setTimeout(poll, 10000);
   }
-  async function pickup() {
-    setError(undefined);
-    try {
-      const result = await api(base + "/pickup-code");
-      setCode(result.data.pickup_code);
-    } catch (e) {
-      setError(e);
+  timer = setTimeout(poll, 10000);
+  return () => {
+    controller.abort();
+    clearTimeout(timer);
+  };
+}, [base, shouldPoll, refresh]);
+async function action(suffix: string, body: unknown = {}, method = "POST") {
+  if (active.current) return;
+  active.current = true;
+  setBusy(true);
+  setError(undefined);
+  setMessage("");
+  try {
+    const result = await send(
+      base + suffix,
+      body,
+      method,
+      suffix === "/payment"
+        ? { "Idempotency-Key": paymentKey.current }
+        : undefined,
+    );
+    if (suffix === "/payment") {
+      setPayment(result.data);
+      if (result.pending || result.status === 202)
+        setMessage(
+          "Pembayaran sedang disiapkan. Tunggu lalu sinkronkan status.",
+        );
     }
+    if (suffix === "/complete" && result.data?.order_status === "completed") {
+      setMessage("Kode cocok. Serah terima pesanan selesai.");
+    }
+    await r.refresh();
+  } catch (e) {
+    setError(e);
+  } finally {
+    active.current = false;
+    setBusy(false);
   }
+}
+async function pickup() {
+  setError(undefined);
+  try {
+    const result = await api(base + "/pickup-code");
+    setCode(result.data.pickup_code);
+  } catch (e) {
+    setError(e);
+  }
+}
+if (admin) {
   return (
-    <main className="api-shell">
-      <Link href={admin ? "/admin-orders" : "/pesanan"}>← Daftar pesanan</Link>
+    <section className={`grid w-full max-w-5xl gap-5 text-lg text-[#714521] ${patrick.className}`}>
+      <Link
+        href="/admin-orders"
+        className="inline-flex min-h-10 w-fit items-center gap-2 rounded-lg border border-[#bc9576] px-3 hover:bg-[#f9ead4] focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <span aria-hidden="true">←</span> Daftar pesanan
+      </Link>
       <ErrorMessage error={r.error || error} />
-      {r.loading && !order ? (
-        <p>Memuat…</p>
-      ) : (
-        order && (
-          <>
-            <h1>{order.order_number}</h1>
-            <p>
-              Status: {order.order_status} — pembayaran: {order.payment_status}
-            </p>
-            <p role="status">{message}</p>
-            {order.cancellation_pending && (
-              <p>Pembatalan sedang dikonfirmasi ke penyedia pembayaran.</p>
-            )}
-            {order.requires_review && (
-              <p>Pesanan memerlukan pemeriksaan admin.</p>
-            )}
-            <p>
-              Pengambil: {order.customer_name ?? order.customer?.name} {order.customer_phone}
-            </p>
-            {order.notes && (
-              <p className="whitespace-pre-wrap">Catatan: {order.notes}</p>
-            )}
-            <PriceSummary order={order} />
-            {admin && order.provider_status && (
-              <p>Status provider: {order.provider_status}</p>
-            )}
+      {message && (
+        <p role="status" className="rounded-xl border border-[#bc9576] bg-[#f9ead4] px-4 py-3">
+          {message}
+        </p>
+      )}
+      {order ? (
+        <>
+          <header className="grid gap-4 rounded-2xl bg-[#714521] p-5 text-[#fff5e7] sm:p-6">
+            <h1 className={`${lilita.className} wrap-anywhere text-2xl sm:text-3xl`}>
+              {order.order_number}
+            </h1>
+            <dl className="flex flex-wrap gap-3">
+              <div className="rounded-lg bg-[#f9ead4] px-3 py-2 text-[#714521]">
+                <dt className="text-sm">Status pesanan</dt>
+                <dd className="font-bold">
+                  {orderStatusLabels[order.order_status] ?? order.order_status}
+                </dd>
+              </div>
+              <div className="rounded-lg bg-[#eed9bd] px-3 py-2 text-[#714521]">
+                <dt className="text-sm">Pembayaran</dt>
+                <dd className="font-bold">
+                  {paymentStatusLabels[order.payment_status] ?? order.payment_status}
+                </dd>
+              </div>
+            </dl>
+          </header>
+
+          {(order.requires_review || order.cancellation_pending) && (
+            <div className="grid gap-1 rounded-xl border border-[#bc9576] bg-[#eed9bd] px-4 py-3">
+              {order.requires_review && <p>Pesanan memerlukan pemeriksaan admin.</p>}
+              {order.cancellation_pending && (
+                <p>Pembatalan sedang dikonfirmasi ke penyedia pembayaran.</p>
+              )}
+            </div>
+          )}
+
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+            <section className="min-w-0 rounded-2xl border border-[#bc9576] bg-[#f9ead4] p-5">
+              <h2 className={`${lilita.className} mb-4 text-xl`}>Data pengambil</h2>
+              <dl className="grid gap-3 wrap-anywhere">
+                <div>
+                  <dt className="text-sm font-bold">Nama</dt>
+                  <dd>{order.customer_name ?? order.customer?.name ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-bold">Telepon</dt>
+                  <dd>{order.customer_phone || "—"}</dd>
+                </div>
+                {order.notes && (
+                  <div>
+                    <dt className="text-sm font-bold">Catatan</dt>
+                    <dd className="whitespace-pre-wrap">{order.notes}</dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+
+            <section className="min-w-0 rounded-2xl border border-[#bc9576] bg-[#f9ead4] p-5">
+              <h2 className={`${lilita.className} mb-4 text-xl`}>Rincian pesanan</h2>
+              <ul className="grid gap-2">
+                {order.items?.map((item: RecordData, index: number) => (
+                  <li key={item.id || index} className="flex flex-wrap justify-between gap-x-3 wrap-anywhere">
+                    <span>{item.menu_name} × {item.quantity}</span>
+                    <span className="shrink-0 tabular-nums">{rupiah(item.line_total)}</span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="mt-4 grid gap-2 border-t border-[#bc9576] pt-4">
+                {[
+                  ["Subtotal", order.subtotal],
+                  ["Pajak", order.tax_amount],
+                  ["Biaya layanan", order.service_fee],
+                ].map(([label, amount]) => (
+                  <div key={label} className="flex flex-wrap justify-between gap-x-3">
+                    <dt>{label}</dt>
+                    <dd className="tabular-nums">{rupiah(amount)}</dd>
+                  </div>
+                ))}
+                <div className="flex flex-wrap justify-between gap-x-3 rounded-lg bg-[#eed9bd] px-3 py-2 text-xl font-bold">
+                  <dt>Total</dt>
+                  <dd className="tabular-nums">{rupiah(order.total)}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+
+          <section className="grid gap-3 rounded-2xl border border-[#bc9576] bg-[#fff5e7] p-5">
+            <h2 className={`${lilita.className} text-xl`}>Kelola pesanan</h2>
+            {order.provider_status && <p>Status provider: {order.provider_status}</p>}
             {order.payment_expires_at && (
               <p>
                 Batas pembayaran:{" "}
                 {new Date(order.payment_expires_at).toLocaleString("id-ID", {
                   timeZone: "Asia/Jakarta",
-                })}{" "}
-                WIB
+                })} WIB
               </p>
             )}
-            <div className="order-detail-actions flex flex-wrap gap-3">
-              {!admin && canPay && (
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                className="min-h-11 rounded-lg border border-[#714521] px-4 py-2 font-bold hover:bg-[#f9ead4] disabled:opacity-55"
+                disabled={busy}
+                onClick={() => action("/payment/sync")}
+              >
+                Sinkronkan pembayaran
+              </button>
+              {adminNext && (
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg bg-[#714521] px-4 py-2 font-bold text-[#fff5e7] hover:bg-[#5c371a] disabled:opacity-55"
+                  disabled={busy}
+                  onClick={() => action("/status", { order_status: adminNext }, "PATCH")}
+                >
+                  {adminNext === "preparing" ? "Mulai siapkan" : "Siap diambil"}
+                </button>
+              )}
+            </div>
+
+            {canCompleteOrder(order) && (
+              <form
+                className="grid gap-3 border-t border-[#bc9576] pt-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const value = String(new FormData(event.currentTarget).get("pickup_code"));
+                  void action("/complete", { pickup_code: value });
+                }}
+              >
+                <h3 className={`${lilita.className} text-lg`}>Konfirmasi pengambilan</h3>
+                <div className="flex flex-wrap items-end gap-3">
+                  <label className="grid gap-1">
+                    Kode 4 digit dari pelanggan
+                    <input
+                      className="min-h-11 w-full rounded-lg border border-[#bc9576] bg-[#f9ead4] px-3 py-2 tracking-widest focus-visible:outline-2 focus-visible:outline-[#714521]"
+                      name="pickup_code"
+                      required
+                      pattern="[0-9]{4}"
+                      maxLength={4}
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder="0000"
+                      disabled={busy || r.loading}
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="min-h-11 rounded-lg bg-[#714521] px-4 py-2 font-bold text-[#fff5e7] hover:bg-[#5c371a] disabled:opacity-55"
+                    disabled={busy || r.loading}
+                  >
+                    {busy ? "Memeriksa kode…" : "Verifikasi kode"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+        </>
+      ) : r.loading ? (
+        <p role="status">Memuat detail pesanan…</p>
+      ) : null}
+    </section>
+  );
+}
+return (
+  <main className="api-shell">
+    <Link href="/pesanan">← Daftar pesanan</Link>
+    <ErrorMessage error={r.error || error} />
+    {r.loading && !order ? (
+      <p>Memuat…</p>
+    ) : (
+      order && (
+        <>
+          <h1>{order.order_number}</h1>
+          <p>
+            Status: {order.order_status} — pembayaran: {order.payment_status}
+          </p>
+          <p role="status">{message}</p>
+          {order.cancellation_pending && (
+            <p>Pembatalan sedang dikonfirmasi ke penyedia pembayaran.</p>
+          )}
+          {order.requires_review && (
+            <p>Pesanan memerlukan pemeriksaan admin.</p>
+          )}
+          <p>
+            Pengambil: {order.customer_name ?? order.customer?.name} {order.customer_phone}
+          </p>
+          {order.notes && (
+            <p className="whitespace-pre-wrap">Catatan: {order.notes}</p>
+          )}
+          <PriceSummary order={order} />
+          {order.payment_expires_at && (
+            <p>
+              Batas pembayaran:{" "}
+              {new Date(order.payment_expires_at).toLocaleString("id-ID", {
+                timeZone: "Asia/Jakarta",
+              })}{" "}
+              WIB
+            </p>
+          )}
+          <div className="order-detail-actions flex flex-wrap gap-3">
+
+            {canPay && (
                 <>
                   <button disabled={busy} onClick={() => action("/payment")}>
                     Buat / lanjutkan pembayaran
@@ -521,27 +760,9 @@ function Detail({ id, admin }: { id: string; admin: boolean }) {
               <button disabled={busy} onClick={() => action("/payment/sync")}>
                 Sinkronkan pembayaran
               </button>
-              {!admin && pickupAllowed && (
+              {pickupAllowed && (
                 <button disabled={busy} onClick={pickup}>
                   Tampilkan kode pengambilan
-                </button>
-              )}
-              {admin && adminNext && (
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    action(
-                      "/status",
-                      {
-                        order_status: adminNext,
-                      },
-                      "PATCH",
-                    )
-                  }
-                >
-                  {order.order_status === "paid"
-                    ? "Mulai siapkan"
-                    : "Siap diambil"}
                 </button>
               )}
             </div>
@@ -551,7 +772,7 @@ function Detail({ id, admin }: { id: string; admin: boolean }) {
               ["paid", "preparing", "ready"].includes(order.order_status) && (
                 <p className="text-4xl">Kode pengambilan: {code}</p>
               )}
-            {!admin && order.order_status === "awaiting_payment" && payment && (
+            {order.order_status === "awaiting_payment" && payment && (
               <div className="api-card flex flex-col items-center gap-3 text-center">
                 {!payment.qr_string && (payment.qr_code_url ||
                   payment.qris_url ||
@@ -584,65 +805,6 @@ function Detail({ id, admin }: { id: string; admin: boolean }) {
                   )}
               </div>
             )}
-            {admin &&
-              order.order_status === "ready" &&
-              order.payment_status === "paid" &&
-              !order.requires_review && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const value = String(
-                      new FormData(e.currentTarget).get("pickup_code"),
-                    );
-                    void action("/complete", { pickup_code: value });
-                  }}
-                >
-                  <label>
-                    Kode dari pelanggan
-                    <input
-                      name="pickup_code"
-                      required
-                      pattern="[0-9]{4}"
-                      maxLength={4}
-                      inputMode="numeric"
-                      autoComplete="off"
-                    />
-                  </label>
-                  <button disabled={busy}>Konfirmasi serah terima</button>
-                </form>
-              )}
-            {!admin &&
-              order.order_status === "completed" &&
-              !order.rating &&
-              !order.rating_id &&
-              !ratingSent && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const form = new FormData(e.currentTarget);
-                    void action("/rating", {
-                      score: Number(form.get("score")),
-                      comment: form.get("comment"),
-                    });
-                  }}
-                  className="grid gap-4"
-                >
-                  <h2>Beri ulasan</h2>
-                  <label>
-                    Skor
-                    <select name="score">
-                      {[5, 4, 3, 2, 1].map((n) => (
-                        <option key={n}>{n}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Komentar
-                    <textarea name="comment" maxLength={2000} />
-                  </label>
-                  <button disabled={busy}>Kirim ulasan</button>
-                </form>
-              )}
           </>
         )
       )}

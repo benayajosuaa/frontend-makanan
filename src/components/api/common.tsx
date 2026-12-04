@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError, RecordData, imageUrl } from "@/lib/api";
-export function useApi<T = RecordData>(path: string) {
+import { api, apiAllPages, ApiError, RecordData, imageUrl } from "@/lib/api";
+export function useApi<T = RecordData>(path: string, allPages = false) {
   const [result, setResult] = useState<{
     path: string;
     data: T;
@@ -17,7 +17,10 @@ export function useApi<T = RecordData>(path: string) {
     setLoading(true);
     setError(undefined);
     try {
-      const response = await api<T>(path, { signal: controller.signal });
+      const options = { signal: controller.signal };
+      const response = allPages
+        ? await apiAllPages<T>(path, options)
+        : await api<T>(path, options);
       if (!controller.signal.aborted)
         setResult({ path, data: response.data, meta: response.meta });
     } catch (e) {
@@ -25,7 +28,7 @@ export function useApi<T = RecordData>(path: string) {
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [path]);
+  }, [path, allPages]);
   useEffect(() => {
     void refresh();
     return () => request.current?.abort();
@@ -57,11 +60,13 @@ export function ErrorMessage({ error }: { error: unknown }) {
             </p>
           ))}
           {(error.details?.attempts_remaining !== undefined ||
-            error.details?.remaining_attempts !== undefined) && (
+            error.details?.remaining_attempts !== undefined ||
+            error.details?.attempts_left !== undefined) && (
             <p>
               Percobaan tersisa:{" "}
               {error.details?.attempts_remaining ??
-                error.details?.remaining_attempts}
+                error.details?.remaining_attempts ??
+                error.details?.attempts_left}
             </p>
           )}
           {error.retryAfter && <p>Coba kembali setelah {error.retryAfter}.</p>}

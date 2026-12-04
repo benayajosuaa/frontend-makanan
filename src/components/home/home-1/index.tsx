@@ -27,7 +27,7 @@ export default function FirstHomePage() {
   return (
     <div className={patrick.className}>
       {/* Lebar & tinggi mengikuti ukuran layar */}
-      <div className="relative h-dvh w-full overflow-hidden max-xl:min-h-160">
+      <div className="home-hero relative isolate grid w-full items-end overflow-hidden">
         {/* Gambar background */}
         <ApiImage
           image={banner?.image}
@@ -41,17 +41,17 @@ export default function FirstHomePage() {
         />
 
         {/* Konten */}
-        <div className="absolute bottom-20 left-6 z-10 flex flex-col gap-y-6 text-white xl:bottom-40 md:left-15 max-xl:right-6 max-md:bottom-12">
+        <div className="site-frame relative z-10 flex w-full flex-col gap-5 px-(--page-gutter) py-[clamp(2rem,7vh,7rem)] text-white">
           {/* Judul */}
-          <h1 className={`${lilita.className} text-4xl sm:text-6xl`}>
+          <h1 className={`${lilita.className} max-w-4xl wrap-anywhere text-[clamp(2rem,5vw,5rem)] leading-tight`}>
             {banner?.title || "MAKANAN"}
           </h1>
 
           {banner?.subtitle && (
-            <p className="text-xl sm:text-2xl">{banner.subtitle}</p>
+            <p className="max-w-2xl wrap-anywhere text-lg sm:text-2xl">{banner.subtitle}</p>
           )}
           {!banner && (
-            <p role="status" className="text-xl sm:text-2xl">
+            <p role="status" className="max-w-2xl wrap-anywhere text-lg sm:text-2xl">
               {loading
                 ? "Memuat banner…"
                 : error
@@ -70,7 +70,7 @@ export default function FirstHomePage() {
                 cursor-pointer rounded-full
                 border-2 border-[#714521]
                 bg-[#FFF5E7] text-[#714521]
-                px-10 py-2 sm:px-28 max-xl:max-w-full max-sm:px-8 max-sm:min-h-11
+                min-h-11 max-w-full px-6 py-2 text-center wrap-anywhere sm:px-12 lg:px-20
                 text-2xl font-bold tracking-wide
                 shadow-[3px_4px_0_0_#714521]
                 transition-all duration-150

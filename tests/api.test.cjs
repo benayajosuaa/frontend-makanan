@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const ts = require("typescript");
 const fs = require("node:fs");
 const vm = require("node:vm");
+const { URLSearchParams } = require("node:url");
 const compiled = ts.transpileModule(fs.readFileSync("src/lib/api.ts", "utf8"), {
   compilerOptions: {
     module: ts.ModuleKind.CommonJS,
@@ -15,6 +16,7 @@ const sandbox = {
   Headers,
   FormData,
   URL,
+  URLSearchParams,
   Intl,
   fetch: (...args) => global.fetch(...args),
 };
@@ -147,4 +149,52 @@ test("Retry-After handles seconds and HTTP dates", () => {
     10000,
   );
   assert.equal(retryAfterMs("invalid", 0), 0);
+});
+
+test("admin order aggregation fetches later pages with the same filters", async () => {
+  const requested = [];
+  global.fetch = async (path) => {
+    const url = new URL(path, "http://localhost:3000");
+    assert.equal(url.pathname, "/api/backend/admin/orders");
+    assert.equal(url.searchParams.get("q"), "ORD-001");
+    assert.equal(url.searchParams.get("payment_status"), "paid");
+    assert.equal(url.searchParams.get("per_page"), "100");
+    const page = Number(url.searchParams.get("page"));
+    requested.push(page);
+    return new Response(
+      JSON.stringify({
+        data: [{ id: `order-${page}` }],
+        meta: { page, total_pages: 3 },
+      }),
+    );
+  };
+
+  const { data } = await sandbox.exports.apiAllPages(
+    "/admin/orders?page=1&per_page=100&q=ORD-001&payment_status=paid",
+    {},
+  );
+  assert.deepEqual(requested, [1, 2, 3]);
+  assert.deepEqual(Array.from(data, (order) => order.id), [
+    "order-1",
+    "order-2",
+    "order-3",
+  ]);
+});
+
+test("rating deletion forwards the required reason and accepts 204", async () => {
+  global.fetch = async (url, options) => {
+    assert.equal(url, "/api/backend/admin/ratings/rating-1");
+    assert.equal(options.method, "DELETE");
+    assert.equal(options.headers.get("Content-Type"), "application/json");
+    assert.deepEqual(JSON.parse(options.body), { reason: "Ulasan duplikat" });
+    return new Response(null, { status: 204 });
+  };
+
+  const result = await send(
+    "/admin/ratings/rating-1",
+    { reason: "Ulasan duplikat" },
+    "DELETE",
+  );
+  assert.equal(result.status, 204);
+  assert.equal(result.data, null);
 });

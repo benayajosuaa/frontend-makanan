@@ -92,12 +92,12 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
   const inputClass =
     "w-full rounded-lg border-2 border-[#714521]/40 bg-transparent text-[#714521] px-5 py-3 placeholder:text-[#714521]/50 transition-colors focus:outline-none focus:border-[#714521] focus:ring-2 focus:ring-[#714521]/20";
   const buttonClass =
-    "inline-flex items-center justify-center cursor-pointer rounded-full border-2 border-[#714521] bg-[#FFF5E7] text-[#714521] px-6 py-2 sm:px-10 max-xl:min-h-11 max-xl:max-w-full text-sm font-bold tracking-wide shadow-[3px_4px_0_0_#714521] transition-all duration-150 hover:bg-[#F5E5D0] active:translate-x-0.75 active:translate-y-1 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#714521] disabled:opacity-50 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center cursor-pointer rounded-full border-2 border-[#714521] bg-[#FFF5E7] text-[#714521] px-6 py-2 sm:px-10 min-h-11 max-w-full text-sm font-bold tracking-wide shadow-[3px_4px_0_0_#714521] transition-all duration-150 hover:bg-[#F5E5D0] active:translate-x-0.75 active:translate-y-1 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#714521] disabled:opacity-50 disabled:cursor-not-allowed";
   const ornament = (
-    <div className="basis-4/10 h-screen w-auto max-xl:relative max-xl:h-auto max-xl:min-w-0 max-md:h-48 max-md:basis-auto max-md:shrink-0">
+    <div className="relative h-36 sm:h-48 md:h-auto">
       <img
         src={register ? "/asset/ornamen2.png" : "/asset/ornamen.png"}
-        className="h-screen w-screen object-cover max-xl:absolute max-xl:inset-0 max-xl:h-full max-xl:w-full"
+        className="absolute inset-0 h-full w-full object-cover"
         alt=""
       />
     </div>
@@ -126,10 +126,10 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
   );
   return (
     <div className={patrick.className}>
-      <main className="h-screen w-screen bg-amber-200 text-[#714521] flex flex-row max-xl:h-auto max-xl:min-h-dvh max-xl:w-full max-md:flex-col">
+      <main className={`grid min-h-dvh bg-[#fff5e7] text-[#714521] md:grid-rows-none ${register ? "grid-rows-[1fr_auto] md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "grid-rows-[auto_1fr] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"}`}>
         {!register && ornament}
-        <div className="basis-6/10 bg-[#FFF5E7] max-xl:min-w-0 max-xl:min-h-dvh max-md:basis-auto">
-          <div className="p-20 max-xl:p-10 max-sm:px-6">
+        <div className="min-w-0 self-center">
+          <div className="mx-auto w-full max-w-5xl px-(--page-gutter) py-10 lg:py-16">
             <form
               key={step}
               onSubmit={submit}
@@ -184,7 +184,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
                       type="button"
                       disabled={busy}
                       onClick={resend}
-                      className="self-start underline disabled:opacity-50"
+                      className="min-h-11 self-start underline disabled:opacity-50"
                     >
                       Kirim ulang OTP
                     </button>
@@ -192,7 +192,7 @@ export default function AuthForm({ register = false }: { register?: boolean }) {
                 ) : (
                   <>
                     {step === "register" ? (
-                      <div className="grid w-full grid-cols-2 gap-x-4 max-sm:grid-cols-1 max-sm:gap-y-5">
+                      <div className="grid w-full gap-5 lg:grid-cols-2">
                         <div className="flex flex-col gap-y-2">
                           <label
                             htmlFor="name"

@@ -4,7 +4,7 @@ import {
   ImageField,
   adminInput,
 } from "@/components/api/content-editor";
-import { ApiImage, ErrorMessage, Pager } from "@/components/api/common";
+import { ApiImage, ErrorMessage } from "@/components/api/common";
 import { anton, lilita, patrick } from "@/components/font/font";
 import { GoTrash } from "react-icons/go";
 import { FaPlus } from "react-icons/fa6";
@@ -84,7 +84,7 @@ export default function BannerPageAdmin() {
                 Aktif
               </label>
               <ErrorMessage error={editor.error} /> {/* Gambar */}
-              <div className="w-full flex justify-end">
+              <div className="flex w-full flex-wrap justify-end gap-3">
                 {item && (
                   <button
                     type="button"
@@ -96,7 +96,7 @@ export default function BannerPageAdmin() {
                 )}
                 <button
                   disabled={editor.busy || editor.loading}
-                  className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center gap-x- text-[#FFF5E7] px-7 py-2 rounded-xl"
+                  className="bg-[#714521] gap-x-4 flex flex-row justify-center items-center gap-x- text-[#FFF5E7] min-h-11 px-5 py-2 rounded-xl"
                 >
                   <span>{item ? "Simpan" : "Tambahkan"}</span>
                   <span>
@@ -115,10 +115,10 @@ export default function BannerPageAdmin() {
           </span>
         </div>
         {/* Galeri */}
-        <div className="grid grid-cols-3 gap-x-4 pb-20">
+        <div className="admin-card-grid">
           {editor.rows.map((row) => (
-            <div key={row.id} className="border flex flex-col">
-              <div className="h-50 flex items-center justify-center">
+            <div key={row.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border">
+              <div className="flex aspect-video items-center justify-center">
                 <ApiImage
                   image={row.image}
                   fallback={row.title}
@@ -126,7 +126,7 @@ export default function BannerPageAdmin() {
                   className="h-full w-full object-cover"
                 />
               </div>
-              <div className="flex flex-row border-t p-2 justify-between">
+              <div className="flex flex-1 flex-wrap items-center justify-between gap-x-2 border-t p-3 wrap-anywhere">
                 <button
                   type="button"
                   disabled={editor.busy}
@@ -139,7 +139,7 @@ export default function BannerPageAdmin() {
                   aria-label={`Hapus ${row.title}`}
                   disabled={editor.busy}
                   onClick={() => editor.remove(row)}
-                  className="opacity-50 hover:opacity-100 hover:text-[#714521] active:scale-75 transition-all duration-150 cursor-pointer p-1"
+                  className="opacity-50 hover:opacity-100 hover:text-[#714521] active:scale-75 transition-all duration-150 inline-grid min-h-11 min-w-11 cursor-pointer place-items-center p-1"
                 >
                   <GoTrash />
                 </button>
@@ -148,11 +148,6 @@ export default function BannerPageAdmin() {
           ))}
         </div>
 
-        <Pager
-          page={editor.page}
-          meta={editor.meta}
-          onChange={editor.setPage}
-        />
       </div>
     </div>
   );
